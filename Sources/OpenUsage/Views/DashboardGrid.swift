@@ -1,4 +1,8 @@
+#if os(macOS)
 import AppKit
+#else
+import UIKit
+#endif
 import SwiftUI
 
 enum DashboardGrid {
@@ -16,7 +20,7 @@ enum DashboardGrid {
     static let valueWidth: CGFloat = 52
     /// Fits the widest countdown in the app's language: 56pt in English, wider for longer translations.
     static let resetWidth: CGFloat = {
-        let font = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .regular)
+        let font = PlatformFont.monospacedDigitSystemFont(ofSize: 11, weight: .regular)
         let countdowns: [String] = [
             String(localized: "\(11)mo") + " " + String(localized: "\(29)d"),
             String(localized: "\(29)d") + " " + String(localized: "\(23)h"),
@@ -29,12 +33,16 @@ enum DashboardGrid {
 
     static let headerFont: Font = .system(size: 15, weight: .semibold)
     static let planFont: Font = .system(size: 10, weight: .medium)
-    static var planNSFont: NSFont { .systemFont(ofSize: 11) }
+    static var planTextFont: PlatformFont { .systemFont(ofSize: 11) }
     static let planPadding: CGFloat = 5
     static let captionFont: Font = .system(size: 11, weight: .semibold)
 
     static let headerHeight: CGFloat = 24
-    static let captionHeight = NSLayoutManager().defaultLineHeight(for: planNSFont).rounded(.up)
+    #if os(macOS)
+    static let captionHeight = NSLayoutManager().defaultLineHeight(for: planTextFont).rounded(.up)
+    #else
+    static let captionHeight = planTextFont.lineHeight.rounded(.up)
+    #endif
     static let iconSize: CGFloat = 16
 }
 

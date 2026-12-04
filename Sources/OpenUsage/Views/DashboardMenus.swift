@@ -41,10 +41,16 @@ enum DashboardMenus {
     }
 
     static func metric(_ metricIDs: [String], inMenuBar: Bool) -> [DashboardMenuItem] {
+        #if os(macOS)
         [
             DashboardMenuItem(title: String(localized: "Show in Menu Bar"), command: .showInMenuBar(metricIDs, !inMenuBar), isChecked: inMenuBar),
             DashboardMenuItem(title: String(localized: "Hide"), command: .hide(metricIDs), systemImage: "eye.slash"),
         ]
+        #else
+        [
+            DashboardMenuItem(title: String(localized: "Hide"), command: .hide(metricIDs), systemImage: "eye.slash"),
+        ]
+        #endif
     }
 
     static func account(_ account: DashboardAccount, status: String?) -> Sections {

@@ -5,22 +5,26 @@ struct DashboardContentView: View {
     @Environment(PopoverState.self) private var popover
     @Binding var reorderLift: ReorderLift?
     @Binding var scrollPosition: ScrollPosition
+    #if os(macOS)
     @State private var scrollOffset: CGFloat = 0
-
     @Environment(UpdaterController.self) private var updater
-
-    /// Half the space on each side of the content: it and the bar beside it each hold this much.
-    static let barGap: CGFloat = 7
 
     private struct BannerLayout: Equatable {
         let height: CGFloat
         let customizing: Bool
     }
+    #endif
+
+    /// Half the space on each side of the content: it and the bar beside it each hold this much.
+    static let barGap: CGFloat = 7
 
     var body: some View {
+        #if os(macOS)
         let customizing = popover.dashboardTab == .allUsage && popover.isCustomizingMenuBar
+        #endif
         PopoverScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                #if os(macOS)
                 VStack(spacing: 0) {
                     if customizing {
                         DisplaySettingsBannerCard()
@@ -37,19 +41,24 @@ struct DashboardContentView: View {
                     guard old.customizing != new.customizing, popover.dashboardTab == .allUsage, scrollOffset > 0 else { return }
                     scrollPosition.scrollTo(y: max(0, scrollOffset + new.height - old.height))
                 }
+                #endif
                 widgetContent
             }
+            #if os(macOS)
             .animation(Motion.spring, value: updater.availableUpdateVersion)
+            #endif
             .padding(.horizontal, PanelMetrics.margin)
             .padding(.vertical, Self.barGap)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollPosition($scrollPosition)
+        #if os(macOS)
         .onScrollGeometryChange(for: CGFloat.self) { geometry in
             geometry.contentOffset.y + geometry.contentInsets.top
         } action: { _, offset in
             scrollOffset = offset
         }
+        #endif
         .onChange(of: popover.dashboardTab) { scrollPosition.scrollTo(edge: .top) }
     }
 

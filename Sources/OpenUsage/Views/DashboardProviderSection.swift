@@ -141,7 +141,7 @@ private struct AccountNameLabel: View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
             name
             if account.provider.hubHost != nil {
-                Text(" \(Image(nsImage: ProviderMarks.image(for: CLIProxyHub.markID, side: DashboardGrid.planNSFont.capHeight, inset: 0)).renderingMode(.template))")
+                Text(" \(Image(platformImage: ProviderMarks.image(for: CLIProxyHub.markID, side: DashboardGrid.planTextFont.capHeight, inset: 0)).renderingMode(.template))")
                     .font(DashboardGrid.captionFont)
                     .fixedSize()
             }

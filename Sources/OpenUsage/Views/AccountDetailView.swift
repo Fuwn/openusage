@@ -203,7 +203,7 @@ struct RemovalRow: View {
             isConfirming = true
         } label: {
             Text(title)
-                .foregroundStyle(Color(nsColor: .systemRed))
+                .foregroundStyle(Color(platformColor: .systemRed))
                 .actionRowLabel()
         }
         .buttonStyle(.plain)
@@ -288,7 +288,9 @@ struct ReplaceValueRow: View {
                 .textFieldStyle(.roundedBorder)
                 .focused($isFocused)
                 .onSubmit(save)
+                #if os(macOS)
                 .onExitCommand(perform: close)
+                #endif
                 .onAppear { isFocused = true }
             if let errorMessage {
                 ErrorText(errorMessage)

@@ -15,7 +15,9 @@ struct MenuBarReadingRow<Grip: View>: View {
                     .frame(height: DashboardGrid.rowHeight)
                     .contentShape(Rectangle())
             }
+            #if os(macOS)
             .toggleStyle(.checkbox)
+            #endif
             grip().accessibilityHidden(true)
         }
         .lineLimit(1)

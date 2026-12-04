@@ -1,4 +1,6 @@
+#if os(macOS)
 import AppKit
+#endif
 import SwiftUI
 
 extension View {
@@ -29,6 +31,7 @@ private struct MotionAwareHoverPopoverModifier<Detail: View>: ViewModifier {
         // assignment would strand the hover bookkeeping and block future hides.
         let isPresented = Binding(get: { hover.isPresented }, set: { if !$0 { hover.dismiss() } })
         let popoverContent = { detail().onContinuousHover { hover.detailHover($0.isActive) } }
+        #if os(macOS)
         if reduceAnimations {
             content.background {
                 ReducedMotionPopoverPresenter(isPresented: isPresented, popoverContent: popoverContent)
@@ -36,9 +39,15 @@ private struct MotionAwareHoverPopoverModifier<Detail: View>: ViewModifier {
         } else {
             content.popover(isPresented: isPresented, arrowEdge: .top, content: popoverContent)
         }
+        #else
+        content.popover(isPresented: isPresented, arrowEdge: .top) {
+            popoverContent().presentationCompactAdaptation(.popover)
+        }
+        #endif
     }
 }
 
+#if os(macOS)
 private struct ReducedMotionPopoverPresenter<PopoverContent: View>: NSViewRepresentable {
     @Binding var isPresented: Bool
     @ViewBuilder let popoverContent: () -> PopoverContent
@@ -151,3 +160,4 @@ final class ReducedMotionPopoverController: NSObject, NSPopoverDelegate {
         }
     }
 }
+#endif

@@ -1,4 +1,8 @@
+#if os(macOS)
 import AppKit
+#else
+import UIKit
+#endif
 
 /// Trackpad haptics via the Force Touch Taptic Engine (`NSHapticFeedbackManager`). Silent no-op on
 /// hardware without one (regular mice, older trackpads). Per the HIG these fire only in direct
@@ -27,6 +31,10 @@ enum Haptics {
         guard now - lastSnapAt >= minimumSnapInterval else { return }
         lastSnapAt = now
 
+        #if os(macOS)
         NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
+        #else
+        UISelectionFeedbackGenerator().selectionChanged()
+        #endif
     }
 }

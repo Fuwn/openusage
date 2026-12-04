@@ -1,4 +1,3 @@
-import AppKit
 import SwiftUI
 
 struct WidgetGroupedListView: View {
@@ -10,8 +9,10 @@ struct WidgetGroupedListView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Binding var reorderLift: ReorderLift?
     var editingMenuBar = false
+    #if os(macOS)
     /// Where Share Screenshot puts the card.
     var sharePasteboard: NSPasteboard = .general
+    #endif
 
     @State private var frameStore = ReorderFrameStore()
 
@@ -172,7 +173,7 @@ struct WidgetGroupedListView: View {
         case .manageAccounts:
             popover.openAccounts(nil)
         case .open(let url):
-            NSWorkspace.shared.open(url)
+            ExternalURL.open(url)
         case .rename(let accountID):
             renaming.begin(accountID)
         case .editAccount(let accountID):
@@ -196,7 +197,11 @@ struct WidgetGroupedListView: View {
         let card = ShareCardView(
             family: family, plans: plans(for: family), appearance: colorScheme, blursAccountNames: container.hideFromScreenShare.isEnabled
         )
+        #if os(macOS)
         guard ShareCardRenderer.copy(card, named: family.id, to: sharePasteboard) else { return false }
+        #else
+        guard ShareCardRenderer.copy(card, named: family.id) else { return false }
+        #endif
         popover.shareNotice.present()
         return true
     }

@@ -1,4 +1,9 @@
+#if os(macOS)
 import AppKit
+#else
+import UIKit
+import UniformTypeIdentifiers
+#endif
 import SwiftUI
 
 @MainActor
@@ -8,12 +13,17 @@ enum ShareCardRenderer {
     static func png<Card: View>(for view: Card) -> Data? {
         let renderer = ImageRenderer(content: view)
         renderer.scale = scale
+        #if os(macOS)
         guard let cgImage = renderer.cgImage else { return nil }
         let rep = NSBitmapImageRep(cgImage: cgImage)
         rep.size = NSSize(width: CGFloat(cgImage.width) / scale, height: CGFloat(cgImage.height) / scale)
         return rep.representation(using: .png, properties: [:])
+        #else
+        return renderer.uiImage?.pngData()
+        #endif
     }
 
+    #if os(macOS)
     @discardableResult
     static func copy<Card: View>(_ card: Card, named name: String, to pasteboard: NSPasteboard = .general) -> Bool {
         guard let png = png(for: card) else {
@@ -29,4 +39,15 @@ enum ShareCardRenderer {
         }
         return true
     }
+    #else
+    @discardableResult
+    static func copy<Card: View>(_ card: Card, named name: String) -> Bool {
+        guard let png = png(for: card) else {
+            AppLog.error(.lifecycle, "share card: failed to render a PNG for \(name)")
+            return false
+        }
+        UIPasteboard.general.setData(png, forPasteboardType: UTType.png.identifier)
+        return true
+    }
+    #endif
 }

@@ -1,4 +1,6 @@
+#if os(macOS)
 import AppKit
+#endif
 import SwiftUI
 
 struct PopoverFooter: View {
@@ -6,7 +8,9 @@ struct PopoverFooter: View {
     @Environment(PopoverState.self) private var popover
     @Environment(WidgetDataStore.self) private var dataStore
     @Environment(LayoutStore.self) private var layout
+    #if os(macOS)
     @Environment(UpdaterController.self) private var updater
+    #endif
     @Environment(\.colorScheme) private var colorScheme
     let screen: PopoverScreen
 
@@ -17,11 +21,17 @@ struct PopoverFooter: View {
                 HStack(alignment: .center, spacing: 8) {
                     footerIdentity
                         .frame(maxWidth: .infinity, alignment: .leading)
+                    #if os(macOS)
                     if popover.dashboardTab == .allUsage {
                         if !layout.displayGroups.isEmpty { customizeButton }
                     } else if liveBoard.hasRows {
                         copyPriorityButton
                     }
+                    #else
+                    if popover.dashboardTab == .priority, liveBoard.hasRows {
+                        copyPriorityButton
+                    }
+                    #endif
                     optionsMenu
                 }
                 .padding(.horizontal, 4)
@@ -113,26 +123,33 @@ struct PopoverFooter: View {
             Button { popover.toggle(.accounts) } label: {
                 Label("Accounts", systemImage: "person.crop.circle")
             }
+            #if os(macOS)
             .keyboardShortcut(.return, modifiers: [])
+            #endif
 
             Button { popover.toggle(.settings) } label: {
                 Label("Settings", systemImage: "gearshape")
             }
+            #if os(macOS)
             .keyboardShortcut(",")
+            #endif
 
             Divider()
 
+            #if os(macOS)
             Button { updater.checkForUpdates() } label: {
                 Label("Check for Updates…", systemImage: "arrow.triangle.2.circlepath")
             }
             .disabled(!updater.canCheckForUpdates)
 
             Divider()
+            #endif
 
             Link(destination: URL(string: "https://github.com/robinebers/openusage/issues/new/choose")!) {
                 Label("Report an Issue…", systemImage: "ladybug")
             }
 
+            #if os(macOS)
             Button { AboutPanel.present() } label: {
                 Label("About OpenUsage", systemImage: "info.circle")
             }
@@ -140,6 +157,7 @@ struct PopoverFooter: View {
                 Label("Quit OpenUsage", systemImage: "power")
             }
             .keyboardShortcut("q")
+            #endif
         } label: {
             Image(systemName: "gearshape")
                 .font(.system(size: 13, weight: .semibold))
