@@ -1,4 +1,8 @@
+#if os(macOS)
 import AppKit
+#else
+import Foundation
+#endif
 
 /// The height each screen last measured. The dashboard's tabs differ, so each keeps its own, or the
 /// panel would reopen on Priority at All Usage's height.
@@ -16,6 +20,7 @@ struct MeasuredPanelHeights: Equatable {
     }
 }
 
+#if os(macOS)
 @MainActor
 final class PanelHeightController {
     static let defaultHeight: CGFloat = 800
@@ -207,3 +212,4 @@ enum PanelGeometry {
         )
     }
 }
+#endif

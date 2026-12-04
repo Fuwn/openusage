@@ -1,4 +1,6 @@
+#if os(macOS)
 import AppKit
+#endif
 import SwiftUI
 
 /// A page of the panel, which scrolls under the bars `panelBars` sets above and below it.
@@ -45,6 +47,7 @@ private struct PanelBars<Top: View, Bottom: View>: ViewModifier {
             } action: { _, under in
                 underBottom = under
             }
+            #if os(macOS)
             .onScrollGeometryChange(for: Bool.self) { geometry in
                 guard let clampHeight = MenuBarPopover.clampHeight else { return false }
                 let ideal = geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom
@@ -52,11 +55,12 @@ private struct PanelBars<Top: View, Bottom: View>: ViewModifier {
             } action: { _, resizing in
                 isResizing = resizing
             }
+            #endif
             .safeAreaInset(edge: .top, spacing: 0) {
                 top.background(Theme.panelBody)
             }
         let footer = bottom.background { if isResizing { Theme.panelBody } }
-        if #available(macOS 27, *) {
+        if #available(macOS 27, iOS 27, *) {
             barred
                 .safeAreaBar(edge: .bottom, spacing: 0) { footer }
                 .scrollEdgeEffectStyle(.soft, for: .bottom)
@@ -64,14 +68,19 @@ private struct PanelBars<Top: View, Bottom: View>: ViewModifier {
         } else {
             barred.safeAreaInset(edge: .bottom, spacing: 0) {
                 footer.background {
+                    #if os(macOS)
                     FooterFrost(opacity: underBottom)
                         .padding(.top, -FooterFrost.reach)
+                    #else
+                    Rectangle().fill(.bar).opacity(underBottom)
+                    #endif
                 }
             }
         }
     }
 }
 
+#if os(macOS)
 /// The frosted glass behind the bottom bar before macOS 27: an in-window blur of what is under it, in
 /// the material whose tint comes closest to the panel's, washed halfway back to the panel's color so the
 /// tint barely shows. It is full from the panel's edge to just short of the bar's top and fades out a
@@ -134,3 +143,4 @@ private struct FooterFrost: NSViewRepresentable {
         }
     }
 }
+#endif

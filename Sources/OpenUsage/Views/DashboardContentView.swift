@@ -8,7 +8,9 @@ struct DashboardContentView: View {
     @Binding var reorderLift: ReorderLift?
     @Binding var scrollPosition: ScrollPosition
 
+    #if os(macOS)
     @Environment(UpdaterController.self) private var updater
+    #endif
 
     /// Half the space on each side of the content: it and the bar beside it each hold this much.
     static let barGap: CGFloat = 7
@@ -16,6 +18,7 @@ struct DashboardContentView: View {
     var body: some View {
         PopoverScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                #if os(macOS)
                 // A pending update found by a scheduled Sparkle check tops everything: it's the reminder
                 // the buried Sparkle window can't deliver for a dockless app.
                 if let updateVersion = updater.availableUpdateVersion {
@@ -23,9 +26,12 @@ struct DashboardContentView: View {
                         .padding(.bottom, PanelMetrics.sectionSpacing)
                         .transition(.scale(scale: 0.95).combined(with: .opacity))
                 }
+                #endif
                 widgetContent
             }
+            #if os(macOS)
             .animation(Motion.spring, value: updater.availableUpdateVersion)
+            #endif
             .padding(.horizontal, PanelMetrics.margin)
             .padding(.vertical, Self.barGap)
             .frame(maxWidth: .infinity, alignment: .leading)

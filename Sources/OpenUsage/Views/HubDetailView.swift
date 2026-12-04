@@ -58,7 +58,7 @@ struct HubDetailView: View {
             isConfirmingRemoval = true
         } label: {
             Text("Remove Hub…")
-                .foregroundStyle(Color(nsColor: .systemRed))
+                .foregroundStyle(Color(platformColor: .systemRed))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 12)
                 .padding(.vertical, PanelMetrics.controlRowPadding)

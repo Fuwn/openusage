@@ -154,7 +154,7 @@ struct AccountDetailView: View {
             isConfirmingRemoval = true
         } label: {
             Text("Remove Account…")
-                .foregroundStyle(Color(nsColor: .systemRed))
+                .foregroundStyle(Color(platformColor: .systemRed))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 12)
                 .padding(.vertical, PanelMetrics.controlRowPadding)
@@ -267,7 +267,9 @@ struct ReplaceKeyRow: View {
                 .textFieldStyle(.roundedBorder)
                 .focused($isFocused)
                 .onSubmit(save)
+                #if os(macOS)
                 .onExitCommand(perform: close)
+                #endif
                 .onAppear { isFocused = true }
             if let errorMessage {
                 ErrorText(errorMessage)

@@ -1,0 +1,74 @@
+name: OpenUsageMobile
+
+options:
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+
+targets:
+  OpenUsageMobile:
+    type: application
+    platform: iOS
+    sources:
+      - OpenUsageMobile
+      - path: ../Sources/OpenUsage
+        excludes:
+          - Resources
+          - App/OpenUsageApp.swift
+          - App/PanelOutsideClickMonitor.swift
+          - App/StatusItemController.swift
+          - App/UpdaterController.swift
+          - Services/CommandLineToolInstaller.swift
+          - Services/ScreenCaptureProbe.swift
+          - Stores/LaunchAtLoginSetting.swift
+          - Support/AboutPanel.swift
+          - Support/AppShortcuts.swift
+          - Support/MenuBarStripRenderer.swift
+          - Support/ResourceBundle.swift
+          - Views/ClosureMenuItem.swift
+          - Views/HoverTooltip.swift
+          - Views/UpdateBannerCard.swift
+      - path: ../Sources/OpenUsage/Resources/ProviderIcons
+        type: folder
+        buildPhase: resources
+      - path: ../assets/AppIcon.icon
+        buildPhase: resources
+    info:
+      path: OpenUsageMobile/Info.plist
+      properties:
+        CFBundleDisplayName: OpenUsage
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSLocalNetworkUsageDescription: OpenUsage connects to a CLIProxyAPI server on your network when you add one.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+          NSExceptionDomains:
+            ts.net:
+              NSIncludesSubdomains: true
+              NSExceptionAllowsInsecureHTTPLoads: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.robinebers.openusage.ios
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        MARKETING_VERSION: "0.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "6.0"
+        # The simulator needs an ad-hoc signature for its Keychain to work. A device build needs a team.
+        CODE_SIGN_STYLE: Manual
+        "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
+      configs:
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: com.robinebers.openusage.ios.dev

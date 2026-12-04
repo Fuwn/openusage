@@ -1,14 +1,13 @@
 import SwiftUI
-import AppKit
 
 enum Theme {
     static let iconGray = AnyShapeStyle(.secondary)
 
     static func severityColor(_ severity: WidgetData.MeterSeverity) -> Color {
         switch severity {
-        case .normal: return Color(nsColor: .systemBlue)
-        case .warning: return Color(nsColor: .systemOrange)
-        case .critical: return Color(nsColor: .systemRed)
+        case .normal: return Color(platformColor: .systemBlue)
+        case .warning: return Color(platformColor: .systemOrange)
+        case .critical: return Color(platformColor: .systemRed)
         }
     }
 
@@ -16,8 +15,8 @@ enum Theme {
     static func severityTextColor(_ severity: WidgetData.MeterSeverity) -> Color {
         switch severity {
         case .normal: severityColor(.normal)
-        case .warning: adaptive(light: NSColor(red: 0.7, green: 0.37, blue: 0, alpha: 1), dark: .systemOrange)
-        case .critical: adaptive(light: NSColor(red: 0.84, green: 0, blue: 0.08, alpha: 1), dark: .systemRed)
+        case .warning: adaptive(light: PlatformColor(red: 0.7, green: 0.37, blue: 0, alpha: 1), dark: .systemOrange)
+        case .critical: adaptive(light: PlatformColor(red: 0.84, green: 0, blue: 0.08, alpha: 1), dark: .systemRed)
         }
     }
 
@@ -35,20 +34,36 @@ enum Theme {
     }
 
     /// The same system colours Settings' grouped `Form` uses, so every screen matches it.
-    static let panelBody = Color(nsColor: .windowBackgroundColor)
-    static let cardFill = Color(nsColor: .quaternarySystemFill)
-    static let hairline = adaptive(light: NSColor(white: 0, alpha: 0.05), dark: NSColor(white: 1, alpha: 0.06))
-    static let meterTrack = adaptive(light: NSColor(white: 0, alpha: 0.09), dark: NSColor(white: 1, alpha: 0.12))
+    #if os(macOS)
+    static let panelBody = Color(platformColor: .windowBackgroundColor)
+    #else
+    static let panelBody = Color(platformColor: .systemGroupedBackground)
+    #endif
+    static let cardFill = Color(platformColor: .quaternarySystemFill)
+    static let hairline = adaptive(light: PlatformColor(white: 0, alpha: 0.05), dark: PlatformColor(white: 1, alpha: 0.06))
+    static let meterTrack = adaptive(light: PlatformColor(white: 0, alpha: 0.09), dark: PlatformColor(white: 1, alpha: 0.12))
     static let paceMark = Color.primary.opacity(0.55)
-    static let skeleton = adaptive(light: NSColor(white: 0, alpha: 0.075), dark: NSColor(white: 1, alpha: 0.086))
+    static let skeleton = adaptive(light: PlatformColor(white: 0, alpha: 0.075), dark: PlatformColor(white: 1, alpha: 0.086))
 
-    static let controlFill = adaptive(light: NSColor(white: 0, alpha: 0.06), dark: NSColor(white: 1, alpha: 0.1))
-    static let segmentThumb = adaptive(light: .white, dark: NSColor(white: 1, alpha: 0.18))
+    static let controlFill = adaptive(light: PlatformColor(white: 0, alpha: 0.06), dark: PlatformColor(white: 1, alpha: 0.1))
+    static let segmentThumb = adaptive(light: .white, dark: PlatformColor(white: 1, alpha: 0.18))
 
-    private static func adaptive(light: NSColor, dark: NSColor) -> Color {
-        Color(nsColor: NSColor(name: nil) { appearance in
+    #if os(macOS)
+    static let textFieldFill = Color(platformColor: .textBackgroundColor)
+    #else
+    static let textFieldFill = Color(platformColor: .secondarySystemGroupedBackground)
+    #endif
+
+    private static func adaptive(light: PlatformColor, dark: PlatformColor) -> Color {
+        #if os(macOS)
+        Color(platformColor: PlatformColor(name: nil) { appearance in
             appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light
         })
+        #else
+        Color(platformColor: PlatformColor { traits in
+            traits.userInterfaceStyle == .dark ? dark : light
+        })
+        #endif
     }
 
     static let cardCornerRadius: CGFloat = 12

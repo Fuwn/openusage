@@ -1,4 +1,8 @@
+#if os(macOS)
 import AppKit
+#else
+import UIKit
+#endif
 import SwiftUI
 
 struct AddAccountSheet: View {
@@ -25,7 +29,11 @@ struct AddAccountSheet: View {
                 ProviderChoiceStep(flow: flow, cancel: { dismiss() })
             }
         }
+        #if os(macOS)
         .frame(width: 300)
+        #else
+        .frame(maxWidth: .infinity)
+        #endif
         // The browser the sign-in opens takes the keyboard, and AppKit then draws the sheet's controls
         // inactive: a grey default button. The sheet belongs to a menu-bar panel, where that state
         // means nothing, so its controls always draw active and the primary button keeps its accent.
@@ -34,10 +42,13 @@ struct AddAccountSheet: View {
         // window: without activation its fields never receive typing. A process that may not be
         // activated (the test suite) has nothing to gain and would take the keyboard from its owner.
         .onAppear {
+            #if os(macOS)
             if NSApp.activationPolicy() != .prohibited { NSApp.activate(ignoringOtherApps: true) }
+            #endif
             flow.startSigningInAgain()
         }
         .onDisappear { flow.cancel() }
+        .scrollingOnIOS()
         .onChange(of: flow.isFinished) { _, isFinished in
             if isFinished { dismiss() }
         }
@@ -469,7 +480,11 @@ struct ErrorText: View {
 
 @MainActor
 private func copy(_ string: String) {
+    #if os(macOS)
     let pasteboard = NSPasteboard.general
     pasteboard.clearContents()
     pasteboard.setString(string, forType: .string)
+    #else
+    UIPasteboard.general.string = string
+    #endif
 }

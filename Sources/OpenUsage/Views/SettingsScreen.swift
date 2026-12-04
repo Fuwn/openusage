@@ -1,15 +1,21 @@
+#if os(macOS)
 import AppKit
 import KeyboardShortcuts
+#else
+import UIKit
+#endif
 import SwiftUI
 
 struct SettingsScreen: View {
-    var openURL: (URL) -> Void = { _ = NSWorkspace.shared.open($0) }
+    var openURL: (URL) -> Void = { ExternalURL.open($0) }
     var notifications = AppNotifications.shared
 
     @Environment(AppContainer.self) private var container
     @Environment(PopoverState.self) private var popover
     @Environment(WidgetDataStore.self) private var dataStore
+    #if os(macOS)
     @Environment(UpdaterController.self) private var updater
+    #endif
     @Environment(LayoutStore.self) private var layout
     @AppStorage(AppearanceSetting.key) private var appearance = AppearanceSetting.system
     @AppStorage(TimeFormatSetting.key) private var timeFormat = TimeFormatSetting.auto
@@ -19,8 +25,13 @@ struct SettingsScreen: View {
     @AppStorage(PaceMilestone.burningFast.settingKey) private var burningFastAlert = false
     @AppStorage(PaceMilestone.useItOrLoseIt.settingKey) private var useItOrLoseIt = false
     @AppStorage(LogLevelSetting.key) private var logLevel = LogLevelSetting.info
+    #if os(macOS)
     @State private var launchAtLogin = LaunchAtLoginSetting()
     @State private var commandLineTool = CommandLineToolInstaller()
+    private static let settingsAppName = "System Settings"
+    #else
+    private static let settingsAppName = "Settings"
+    #endif
     @State private var notificationsDenied = false
     @State private var scrollPosition = ScrollPosition(edge: .top)
 
@@ -40,16 +51,20 @@ struct SettingsScreen: View {
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
         .scrollIndicators(.never)
+        #if os(macOS)
         .contentMargins(.horizontal, PanelMetrics.margin - Self.formRowInset, for: .scrollContent)
         .contentMargins(.top, DashboardContentView.barGap - Self.formRowInset, for: .scrollContent)
         .contentMargins(.bottom, PanelMetrics.margin - Self.formRowInset, for: .scrollContent)
+        #endif
         .scrollPosition($scrollPosition)
         .onChange(of: popover.settingsTab) { scrollPosition.scrollTo(edge: .top) }
         .onChange(of: popover.screen, initial: true) { _, screen in
             if screen == .settings {
                 scrollPosition.scrollTo(edge: .top)
+                #if os(macOS)
                 launchAtLogin.refreshStatus()
                 commandLineTool.refreshStatus()
+                #endif
                 if criticalAlert || warningAlert || burningFastAlert || useItOrLoseIt { checkNotificationPermission() }
             }
         }
@@ -58,29 +73,40 @@ struct SettingsScreen: View {
     @ViewBuilder
     private var generalTab: some View {
         Section {
+            #if os(macOS)
             Toggle("Launch at Login", isOn: Binding(
                 get: { launchAtLogin.isEnabled },
                 set: { launchAtLogin.update(to: $0) }
             ))
+            #endif
             picker("Default Tab", selection: $defaultTab, options: DashboardTab.allCases.map { ($0, $0.label) })
+            #if os(macOS)
             LabeledContent("Global Shortcut") {
                 KeyboardShortcuts.Recorder(for: .togglePopover)
                     .disabled(popover.screen != .settings)
             }
+            #endif
         } footer: {
+            #if os(macOS)
             if let errorMessage = launchAtLogin.errorMessage {
                 SettingsNote(errorMessage)
             }
+            #endif
         }
         .onChange(of: defaultTab) { _, newValue in popover.dashboardTab = newValue }
         Section("Appearance") {
             picker("Theme", selection: $appearance, options: AppearanceSetting.allCases.map { ($0, $0.label) })
+                #if os(macOS)
                 .onChange(of: appearance) { AppearanceSetting.applyCurrent() }
+                #endif
             picker("Time Format", selection: $timeFormat, options: TimeFormatSetting.allCases.map { ($0, $0.label) })
         }
+        #if os(macOS)
         updatesSection
+        #endif
     }
 
+    #if os(macOS)
     @ViewBuilder
     private var updatesSection: some View {
         @Bindable var updater = updater
@@ -96,10 +122,12 @@ struct SettingsScreen: View {
             }
         }
     }
+    #endif
 
     @ViewBuilder
     private var displayTab: some View {
         @Bindable var dataStore = dataStore
+        #if os(macOS)
         Section {
             PriorityIconsPreview()
             picker("Max Items In Menu Bar", selection: $dataStore.menuBarLimit, options: MenuBarLimit.allCases.map { ($0, $0.label) })
@@ -110,6 +138,7 @@ struct SettingsScreen: View {
         } header: {
             Text("Menu Bar Icons")
         }
+        #endif
         Section("Usage") {
             picker("Show Usage As", selection: $dataStore.meterStyle, options: WidgetDisplayMode.allCases.map { ($0, $0.label) })
             picker("Reset Times", selection: $dataStore.resetDisplayMode, options: ResetDisplayMode.allCases.map { ($0, $0.label) })
@@ -178,10 +207,14 @@ struct SettingsScreen: View {
 
     var notificationSettingsButton: some View {
         Button {
+            #if os(macOS)
             openURL(URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=\(Bundle.main.bundleIdentifier!)")!)
             (NSApp.keyWindow as? MenuBarPanel)?.onDismiss?()
+            #else
+            openURL(URL(string: UIApplication.openNotificationSettingsURLString)!)
+            #endif
         } label: {
-            Text("Notifications are off for OpenUsage in \(Text("System Settings").foregroundColor(.accentColor)).")
+            Text("Notifications are off for OpenUsage in \(Text(Self.settingsAppName).foregroundColor(.accentColor)).")
                 .font(.system(size: 11))
                 .foregroundStyle(Theme.notice)
                 .contentShape(Rectangle())
@@ -199,15 +232,18 @@ struct SettingsScreen: View {
             Toggle(isOn: $hideFromScreenShare.isEnabled) {
                 titled("Privacy Mode", info: "Hide usage and account names from screen recordings")
             }
+            #if os(macOS)
             Toggle(isOn: Binding(
                 get: { container.telemetry.isEnabled },
                 set: { container.telemetry.setEnabled($0) }
             )) {
                 titled("Help Make OpenUsage Better", info: "Share additional anonymous usage stats that tell the team where to improve.")
             }
+            #endif
         } header: {
             Text("Privacy")
         }
+        #if os(macOS)
         Section {
             LabeledContent {
                 switch commandLineTool.status {
@@ -233,6 +269,7 @@ struct SettingsScreen: View {
                 SettingsNote("\(commandLineTool.destinationPath) points at another copy of OpenUsage. Install points it at this one.")
             }
         }
+        #endif
         Section {
             Picker(selection: $logLevel) {
                 ForEach(LogLevelSetting.allCases, id: \.self) { Text($0.label).tag($0) }
@@ -305,6 +342,7 @@ struct SettingsScreen: View {
     }
 }
 
+#if os(macOS)
 /// Sample icons at the number the setting picks, so every choice looks different whatever is running
 /// out right now. Drawn live at one scale that fits the most it can hold in a row.
 struct PriorityIconsPreview: View {
@@ -349,6 +387,7 @@ struct PriorityIconsPreview: View {
             .accessibilityLabel("Menu Bar Preview")
     }
 }
+#endif
 
 private struct SettingsNote: View {
     let text: LocalizedStringKey

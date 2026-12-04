@@ -36,7 +36,7 @@ struct PriorityBoardList: View {
     var onFixAccount: ((String) -> Void)?
     var onMetricCommand: ((DashboardCommand) -> Void)?
 
-    private static let green = Color(nsColor: .systemGreen)
+    private static let green = Color(platformColor: .systemGreen)
     private static let gaugeSide: CGFloat = 32
 
     var body: some View {
@@ -76,7 +76,11 @@ struct PriorityBoardList: View {
     private var allUsageButton: some View {
         if let onShowAllUsage {
             Button("View All Usage", action: onShowAllUsage)
+                #if os(macOS)
                 .buttonStyle(.link)
+                #else
+                .buttonStyle(.borderless)
+                #endif
                 .font(.system(size: 12))
         }
     }

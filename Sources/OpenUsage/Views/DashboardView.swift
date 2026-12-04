@@ -28,15 +28,25 @@ struct DashboardView: View {
     /// the outgoing screen on the slide's first frame and leave it fading in place over the incoming one.
     @State private var settledSlideID = 0
     @State private var dashboardScrollPosition = ScrollPosition(edge: .top)
+    @State private var pageWidth = PanelMetrics.width
     private static let reorderSpace = "popoverReorderSpace"
 
     var body: some View {
         @Bindable var popover = popover
         return modeBody
+            #if os(macOS)
             .frame(width: PanelMetrics.width)
+            #else
+            .frame(maxWidth: .infinity)
+            .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { pageWidth = $0 }
+            #endif
             .frame(maxHeight: .infinity, alignment: .top)
+            #if os(macOS)
             .background(Theme.panelBody)
             .modifier(PanelHeightModifier(from: slideStartHeight, to: animatedHeight, progress: slideProgress))
+            #else
+            .background(Theme.panelBody.ignoresSafeArea())
+            #endif
             .overlay(alignment: .topLeading) {
                 if let reorderLift {
                     ReorderLiftPreview(lift: reorderLift)
@@ -52,6 +62,7 @@ struct DashboardView: View {
                     signingInAgainTo: popover.signingInAgainProviderID.flatMap(container.accounts.account(cardID:))
                 ))
             }
+            #if os(macOS)
             .background(
                 PopoverKeyReader { key in
                     switch key {
@@ -68,6 +79,7 @@ struct DashboardView: View {
                     return true
                 }
             )
+            #endif
             .onChange(of: popover.popoverShown) { _, shown in
                 if shown {
                     if let target = heightTarget(for: popover.screen) { setHeightTarget(target, immediately: true) }
@@ -194,27 +206,27 @@ struct DashboardView: View {
             HStack(alignment: .top, spacing: 0) {
                 ForEach(pages, id: \.self) { screen in
                     pagerPage(screen, settingsKeptAlive: keepSettings)
-                        .frame(width: PanelMetrics.width)
+                        .frame(width: pageWidth)
                         .frame(maxHeight: .infinity, alignment: .top)
                 }
             }
-            .frame(width: PanelMetrics.width, alignment: .leading)
+            .frame(width: pageWidth, alignment: .leading)
             .offset(x: pagerOffset)
 
             if keepSettings {
                 screenView(.settings, includeChrome: Self.settingsChromeIsVisible(pages: pages))
-                    .frame(width: PanelMetrics.width)
+                    .frame(width: pageWidth)
                     .frame(maxHeight: .infinity, alignment: .top)
                     .offset(x: Self.settingsOverlayOffset(
                         pages: pages,
                         slideOffset: pagerOffset,
-                        pageWidth: PanelMetrics.width
+                        pageWidth: pageWidth
                     ))
                     .allowsHitTesting(popover.screen == .settings)
                     .accessibilityHidden(popover.screen != .settings)
             }
         }
-        .frame(width: PanelMetrics.width, alignment: .leading)
+        .frame(width: pageWidth, alignment: .leading)
         .animation(nil, value: popover.screenSlideID)
     }
 
@@ -274,8 +286,8 @@ struct DashboardView: View {
 
     private func slideOffset(_ pages: [PopoverScreen]) -> CGFloat {
         guard isSliding, pages.count > 1 else { return 0 }
-        let fromOffset = -CGFloat(pages.firstIndex(of: popover.screenSlideFrom) ?? 0) * PanelMetrics.width
-        let toOffset = -CGFloat(pages.firstIndex(of: popover.screen) ?? 0) * PanelMetrics.width
+        let fromOffset = -CGFloat(pages.firstIndex(of: popover.screenSlideFrom) ?? 0) * pageWidth
+        let toOffset = -CGFloat(pages.firstIndex(of: popover.screen) ?? 0) * pageWidth
         let progress = animatedSlideID == popover.screenSlideID ? slideProgress : 0
         return fromOffset + progress * (toOffset - fromOffset)
     }

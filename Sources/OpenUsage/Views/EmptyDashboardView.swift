@@ -1,4 +1,6 @@
+#if os(macOS)
 import AppKit
+#endif
 import SwiftUI
 
 struct EmptyDashboardView: View {
@@ -13,10 +15,18 @@ struct EmptyDashboardView: View {
             : ("Add an Account", "OpenUsage tracks however many accounts you'd like to monitor. Just add them and they'll show right up, even multiple of the same provider!")
     }
 
+    private var appIcon: Image {
+        #if os(macOS)
+        Image(nsImage: NSApplication.shared.applicationIconImage)
+        #else
+        Image(platformImage: ProviderMarks.image(for: "openusage", side: 56, inset: 0.08)).renderingMode(.template)
+        #endif
+    }
+
     var body: some View {
         let copy = copy
         VStack(spacing: 0) {
-            Image(nsImage: NSApplication.shared.applicationIconImage)
+            appIcon
                 .resizable()
                 .interpolation(.high)
                 .scaledToFit()

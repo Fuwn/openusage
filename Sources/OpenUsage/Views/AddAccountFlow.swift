@@ -1,4 +1,3 @@
-import AppKit
 import Foundation
 import Observation
 
@@ -46,6 +45,7 @@ final class AddAccountFlow {
     private let connectHub: @MainActor (String, String) async throws -> Void
     private let replaceCredential: @MainActor (AccountCredential, String) async throws -> Void
     private let accountSignedInAgain: Account?
+    private let signInPage: SignInPage
     private var task: Task<Void, Never>?
     private var codeInput: AsyncStream<String>.Continuation?
 
@@ -53,7 +53,7 @@ final class AddAccountFlow {
 
     init(
         store: AccountStore,
-        openURL: @escaping (URL) -> Void = { _ = NSWorkspace.shared.open($0) },
+        openURL: @escaping (URL) -> Void = { ExternalURL.open($0) },
         login: @escaping (ProviderKind, ProviderAuthMethod, String, GitHubDomain) -> any ProviderLogin = ProviderLoginCatalog.login(for:method:organization:domain:),
         connectHub: @escaping @MainActor (String, String) async throws -> Void = { _, _ in },
         replaceCredential: @escaping @MainActor (AccountCredential, String) async throws -> Void = { _, _ in },
@@ -61,6 +61,7 @@ final class AddAccountFlow {
     ) {
         self.store = store
         self.openURL = openURL
+        self.signInPage = .platformDefault(opening: openURL)
         self.login = login
         self.connectHub = connectHub
         self.replaceCredential = replaceCredential
@@ -153,7 +154,7 @@ final class AddAccountFlow {
 
     func openBrowser() {
         switch prompt {
-        case .browser(let url, _): openURL(url)
+        case .browser(let url, _): signInPage.present(url)
         case .deviceCode(_, let url): openURL(url)
         case nil: break
         }
@@ -192,6 +193,7 @@ final class AddAccountFlow {
     }
 
     func cancel() {
+        signInPage.dismiss()
         task?.cancel()
         task = nil
         codeInput?.finish()
@@ -231,7 +233,7 @@ final class AddAccountFlow {
         guard !Task.isCancelled else { return }
         self.prompt = prompt
         switch prompt {
-        case .browser(let url, _): openURL(url)
+        case .browser(let url, _): signInPage.present(url)
         case .deviceCode: break
         }
     }
@@ -252,6 +254,7 @@ final class AddAccountFlow {
     }
 
     private func finish() {
+        signInPage.dismiss()
         codeInput?.finish()
         codeInput = nil
         isWorking = false
@@ -259,6 +262,7 @@ final class AddAccountFlow {
     }
 
     private func fail(_ message: String) {
+        signInPage.dismiss()
         codeInput?.finish()
         codeInput = nil
         prompt = nil

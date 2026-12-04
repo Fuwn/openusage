@@ -1,4 +1,3 @@
-import AppKit
 import SwiftUI
 
 struct WidgetGroupedListView: View {
@@ -145,7 +144,7 @@ struct WidgetGroupedListView: View {
         case .manageAccounts:
             popover.openAccounts(nil)
         case .open(let url):
-            NSWorkspace.shared.open(url)
+            ExternalURL.open(url)
         case .rename(let accountID):
             renaming.begin(accountID)
         case .editAccount(let accountID):

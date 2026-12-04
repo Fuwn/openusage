@@ -1,4 +1,6 @@
+#if os(macOS)
 import AppKit
+#endif
 import SwiftUI
 
 extension View {
@@ -24,6 +26,7 @@ private struct MotionAwareHoverPopoverModifier<PopoverContent: View>: ViewModifi
 
     @ViewBuilder
     func body(content: Content) -> some View {
+        #if os(macOS)
         if reduceAnimations {
             content.background {
                 ReducedMotionPopoverPresenter(isPresented: $isPresented, popoverContent: popoverContent)
@@ -31,9 +34,15 @@ private struct MotionAwareHoverPopoverModifier<PopoverContent: View>: ViewModifi
         } else {
             content.popover(isPresented: $isPresented, arrowEdge: .top, content: popoverContent)
         }
+        #else
+        content.popover(isPresented: $isPresented, arrowEdge: .top) {
+            popoverContent().presentationCompactAdaptation(.popover)
+        }
+        #endif
     }
 }
 
+#if os(macOS)
 private struct ReducedMotionPopoverPresenter<PopoverContent: View>: NSViewRepresentable {
     @Binding var isPresented: Bool
     @ViewBuilder let popoverContent: () -> PopoverContent
@@ -144,3 +153,4 @@ final class ReducedMotionPopoverController: NSObject, NSPopoverDelegate {
         }
     }
 }
+#endif

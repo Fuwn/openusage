@@ -1,4 +1,8 @@
+#if os(macOS)
 import AppKit
+#else
+import Foundation
+#endif
 
 /// Explicit appearance override for the whole app; `.system` follows macOS. Applied as
 /// `NSApp.appearance` — the panel hosting ignores SwiftUI's `preferredColorScheme`, so the override
@@ -21,6 +25,7 @@ enum AppearanceSetting: String, Hashable, Sendable, CaseIterable {
         }
     }
 
+    #if os(macOS)
     var nsAppearance: NSAppearance? {
         switch self {
         case .system: return nil
@@ -33,4 +38,5 @@ enum AppearanceSetting: String, Hashable, Sendable, CaseIterable {
     static func applyCurrent() {
         NSApplication.shared.appearance = current.nsAppearance
     }
+    #endif
 }

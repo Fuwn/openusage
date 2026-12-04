@@ -1,4 +1,6 @@
+#if os(macOS)
 import AppKit
+#endif
 import SwiftUI
 
 struct ProviderIcon: View {
@@ -7,7 +9,7 @@ struct ProviderIcon: View {
     var inset: CGFloat = 0.14
 
     var body: some View {
-        Image(nsImage: ProviderMarks.image(for: id, side: side, inset: inset))
+        Image(platformImage: ProviderMarks.image(for: id, side: side, inset: inset))
             .renderingMode(.template)
             .foregroundStyle(Theme.iconGray)
     }
@@ -71,6 +73,7 @@ struct AccountIcon: View {
     }
 }
 
+#if os(macOS)
 struct ProviderMark {
     let rep: NSImageRep
     let bounds: CGRect
@@ -117,11 +120,12 @@ struct ProviderMark {
         return fitted
     }
 }
+#endif
 
 @MainActor
 enum ProviderMarks {
     private static var marks: [String: ProviderMark] = [:]
-    private static var images: [String: NSImage] = [:]
+    private static var images: [String: PlatformImage] = [:]
 
     static func mark(for id: String) -> ProviderMark {
         if let cached = marks[id] { return cached }
@@ -133,7 +137,7 @@ enum ProviderMarks {
         return mark
     }
 
-    static func image(for id: String, side: CGFloat, inset: CGFloat) -> NSImage {
+    static func image(for id: String, side: CGFloat, inset: CGFloat) -> PlatformImage {
         let key = "\(id)@\(side)@\(inset)"
         if let cached = images[key] { return cached }
         let image = mark(for: id).fitted(side: side, inset: inset)

@@ -83,7 +83,7 @@ private struct ShareCardFrame<Content: View>: View {
 
     private var watermarkFooter: some View {
         HStack(spacing: 6) {
-            Image(nsImage: ProviderMarks.image(for: "openusage", side: 16, inset: 0))
+            Image(platformImage: ProviderMarks.image(for: "openusage", side: 16, inset: 0))
                 .renderingMode(.template)
             Text("OpenUsage")
                 .font(.system(size: 13, weight: .semibold))

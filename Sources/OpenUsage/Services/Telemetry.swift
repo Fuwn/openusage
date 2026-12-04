@@ -1,5 +1,7 @@
 import Foundation
+#if os(macOS)
 import PostHog
+#endif
 
 @MainActor
 protocol TelemetrySink: AnyObject {
@@ -7,6 +9,7 @@ protocol TelemetrySink: AnyObject {
     func flush()
 }
 
+#if os(macOS)
 @MainActor
 final class PostHogTelemetrySink: TelemetrySink {
     /// The project token baked into the build: a client-side, write-only key that ships in every
@@ -45,3 +48,4 @@ final class PostHogTelemetrySink: TelemetrySink {
         PostHogSDK.shared.flush()
     }
 }
+#endif

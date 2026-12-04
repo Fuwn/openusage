@@ -1,4 +1,5 @@
 import SwiftUI
+#if os(macOS)
 import AppKit
 
 enum PopoverKey {
@@ -79,6 +80,7 @@ struct PopoverKeyReader: NSViewRepresentable {
         }
     }
 }
+#endif
 
 @MainActor
 enum MenuBarPopover {
