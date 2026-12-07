@@ -37,7 +37,7 @@ struct DashboardView: View {
             #if os(macOS)
             .frame(width: PanelMetrics.width)
             #else
-            .frame(maxWidth: .infinity)
+            .frame(minWidth: 0, maxWidth: .infinity)
             .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { pageWidth = $0 }
             #endif
             .frame(maxHeight: .infinity, alignment: .top)
