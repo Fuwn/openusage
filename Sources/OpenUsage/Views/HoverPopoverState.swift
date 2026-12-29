@@ -1,4 +1,8 @@
+#if os(macOS)
 import AppKit
+#else
+import Foundation
+#endif
 
 @MainActor
 @Observable
@@ -12,9 +16,12 @@ final class HoverPopoverState {
 
     static func dismissAll() {
         for state in live.allObjects { state.dismiss() }
+        #if os(macOS)
         closed = nil
+        #endif
     }
 
+    #if os(macOS)
     /// When a popover holding a claim last closed, and where Reset was pressed in it.
     @ObservationIgnored private static var closed: (at: ContinuousClock.Instant, resetPress: NSPoint?)?
 
@@ -31,13 +38,16 @@ final class HoverPopoverState {
         return ContinuousClock.now - closed.at < .milliseconds(500)
             || closed.resetPress.map { hypot(point.x - $0.x, point.y - $0.y) < 4 } == true
     }
+    #endif
 
     private(set) var overInline = false
     private(set) var openedExplicitly = false
     @ObservationIgnored private var overDetail = false
     @ObservationIgnored private var pinned = false
+    #if os(macOS)
     @ObservationIgnored private var resetPress: NSPoint?
     private var holdsClaim: Bool { pinned || resetPress != nil }
+    #endif
     @ObservationIgnored private var showTask: Task<Void, Never>?
     @ObservationIgnored private var hideTask: Task<Void, Never>?
 
@@ -67,9 +77,11 @@ final class HoverPopoverState {
         if active { hideTask?.cancel(); hideTask = nil } else { scheduleHide() }
     }
 
+    #if os(macOS)
     func resetPressed(at point: NSPoint = NSEvent.mouseLocation) {
         resetPress = point
     }
+    #endif
 
     /// An explicit activation stays open until dismissed, even if the pointer is elsewhere.
     func openDetails() {
@@ -79,8 +91,10 @@ final class HoverPopoverState {
     }
 
     func dismiss() {
+        #if os(macOS)
         if holdsClaim { Self.closed = (.now, resetPress) }
         resetPress = nil
+        #endif
         showTask?.cancel(); showTask = nil
         hideTask?.cancel(); hideTask = nil
         overInline = false

@@ -320,7 +320,9 @@ struct RateLimitResetsDetail: View {
 
     private func runClaim(_ entry: Entry) {
         guard let service, let item = entry.item, let requestID = requestIDs[item.claim] else { return }
+        #if os(macOS)
         hover.resetPressed()
+        #endif
         withAnimation(Self.flowAnimation) {
             confirming = nil
             claiming = entry.key
